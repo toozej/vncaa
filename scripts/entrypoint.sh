@@ -41,7 +41,7 @@ fi
 
 # setup SSH config
 if [ -d /tmp/host-ssh ]; then
-    cp -r /tmp/host-ssh "$USER_HOME/.ssh"
+    cp -R /tmp/host-ssh "$USER_HOME/.ssh"
     chown -R "$HOST_UID:$HOST_GID" "$USER_HOME/.ssh"
     chmod 700 "$USER_HOME/.ssh"
     chmod 600 "$USER_HOME/.ssh"/* 2>/dev/null || true
