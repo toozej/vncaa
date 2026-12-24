@@ -1,37 +1,51 @@
 ---
-# from https://github.com/goreleaser/nfpm/blob/main/.github/dependabot.yml
 version: 2
-updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+multi-ecosystem-groups:
+  combined:
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 7
+      day: "monday"
+      time: "06:37"
+      timezone: "Etc/UTC"
     labels:
       - "dependencies"
-      - "gha"
     commit-message:
       prefix: "chore"
       include: "scope"
+updates:
   - package-ecosystem: "cargo"
     directory: "/"
-    schedule:
-      interval: "weekly"
     cooldown:
       default-days: 7
     labels:
       - "dependencies"
-      - "rust"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "combined"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "combined"
   - package-ecosystem: "docker"
     directory: "/"
-    schedule:
-      interval: "weekly"
     cooldown:
       default-days: 7
     labels:
       - "dependencies"
-      - "docker"
-    commit-message:
-      prefix: "chore"
-      include: "scope"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "combined"
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "combined"

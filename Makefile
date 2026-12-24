@@ -84,12 +84,16 @@ pre-commit-install: ## Install pre-commit hooks and necessary binaries
 	command -v dot || brew install graphviz || sudo apt install -y graphviz || sudo dnf install -y graphviz
 	# semgrep
 	command -v semgrep || brew install semgrep || python3 -m pip install --break-system-packages --upgrade semgrep
-	# install and update pre-commits
+	# Install pre-commit
 	# determine if on Debian 12 and if so use pip to install more modern pre-commit version
 	grep --silent "VERSION=\"12 (bookworm)\"" /etc/os-release && apt install -y --no-install-recommends python3-pip && python3 -m pip install --break-system-packages --upgrade pre-commit || echo "OS is not Debian 12 bookworm"
 	command -v pre-commit || brew install pre-commit || sudo dnf install -y pre-commit || sudo apt install -y pre-commit
 	pre-commit install
+
+.PHONY: pre-commit-update local-update-deps
+pre-commit-update: ## Update hook revisions and check all files
 	pre-commit autoupdate
+	$(MAKE) pre-commit-run
 
 pre-commit-run: ## Run pre-commit hooks against all files
 	pre-commit run --all-files

@@ -1,0 +1,52 @@
+---
+name: pre-commit autoupdate
+
+on:
+  schedule:
+    - cron: "23 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  autoupdate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '^1.26'
+          cache: false
+      - name: Install hook dependencies
+        run: |
+          rustup component add rustfmt clippy
+          pipx install pre-commit
+          pipx install semgrep
+      - name: Update hooks and validate all files
+        run: make pre-commit-update
+      - name: Ensure the dependencies label exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create dependencies --color "0366d6" \
+            --description "Pull requests that update a dependency" --force
+      - name: Create or update the pull request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          # Use the repository token so the pull request triggers CI.
+          token: ${{ secrets.GH_TOKEN }}
+          commit-message: "chore(deps): update pre-commit hooks"
+          title: "chore(deps): update pre-commit hooks"
+          body: "The workflow ran `make pre-commit-update` to update and validate the hooks."
+          branch: chore/pre-commit-autoupdate
+          add-paths: .pre-commit-config.yaml
+          delete-branch: true
+          labels: dependencies
